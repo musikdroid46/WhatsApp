@@ -7,6 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clear_status
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,4 +33,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ClearStatus-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: clear_status/build/app/outputs/flutter-apk/app-release.apk

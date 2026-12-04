@@ -7,11 +7,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: clear_status
     steps:
       - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: |
+          for z in *.zip; do unzip -o "$z"; done
+          PUB=$(find . -name pubspec.yaml -not -path "./.git/*" | head -n 1)
+          echo "APP_DIR=$(dirname "$PUB")" >> $GITHUB_ENV
+          echo "Project ada di: $(dirname "$PUB")"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,17 +23,23 @@ jobs:
         with:
           channel: stable
       - name: Buat folder android
+        working-directory: ${{ env.APP_DIR }}
         run: |
           flutter create --platforms=android --project-name clear_status --org com.koslow tmp_app
           cp -r tmp_app/android ./android
           rm -rf tmp_app
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle* || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle* || true
-      - run: flutter pub get
+      - name: Ambil paket
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter pub get
       - name: Buat ikon aplikasi
+        working-directory: ${{ env.APP_DIR }}
         run: dart run flutter_launcher_icons
-      - run: flutter build apk --release
+      - name: Build APK
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: ClearStatus-APK
-          path: clear_status/build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ env.APP_DIR }}/build/app/outputs/flutter-apk/app-release.apk

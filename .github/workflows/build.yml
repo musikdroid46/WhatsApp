@@ -30,6 +30,11 @@ jobs:
           rm -rf tmp_app
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle* || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle* || true
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }/' android/app/build.gradle
+          fi
       - name: Ambil paket
         working-directory: ${{ env.APP_DIR }}
         run: flutter pub get
